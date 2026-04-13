@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>House Price Prediction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* ── Charts button in top-right ── */
+        .nav-bar {
+            display: flex;
+            justify-content: flex-end;
+            max-width: 680px;
+            margin: 0 auto 1rem;
+        }
+        .charts-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255,255,255,0.06);
+            color: #c8c8e8;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            padding: 0.5rem 1.1rem;
+            font-size: 0.88rem;
+            font-family: 'DM Sans', sans-serif;
+            text-decoration: none;
+            transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+        }
+        .charts-nav-btn:hover {
+            background: rgba(124,106,247,0.18);
+            border-color: rgba(124,106,247,0.5);
+            color: #a89ff7;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="container">
+
+
+        <!-- ════════════════════════════════════════════
+             VIEW CHARTS BUTTON — links to /charts page
+             ════════════════════════════════════════════ -->
+        <div class="nav-bar">
+            <a href="/charts" class="charts-nav-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2.5"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"/>
+                    <line x1="12" y1="20" x2="12" y2="4"/>
+                    <line x1="6"  y1="20" x2="6"  y2="14"/>
+                </svg>
+                View Charts
+            </a>
+        </div>
+        <!-- ════════════════════════════════════════════ -->
+
+        <div class="header">
+            <div class="badge">&#10024; Design by Haider & Sufyan</div>
+            <h1>House Price<br><span class="accent">Prediction</span></h1>
+            <p class="subtitle">Enter property details below to get an instant estimated market value powered by machine learning.</p>
+        </div>
+
+        <form action="/predict" method="POST" class="card">
+
+            <div class="section-label">&#127968; Property Overview</div>
+            <div class="grid">
+                <div class="field">
+                    <label>Overall Quality</label>
+                    <input type="number" name="OverallQual" placeholder="1 – 10" min="1" max="10" required>
+                    <span class="hint">Rate from 1 (Poor) to 10 (Excellent)</span>
+                </div>
+                <div class="field">
+                    <label>Year Built</label>
+                    <input type="number" name="YearBuilt" placeholder="e.g. 2005" required>
+                    <span class="hint">Original year of construction</span>
+                </div>
+                <div class="field">
+                    <label>Living Area <em>(sq ft)</em></label>
+                    <input type="number" name="GrLivArea" placeholder="e.g. 1800" required>
+                    <span class="hint">Above-ground living area</span>
+                </div>
+                <div class="field">
+                    <label>Lot Area <em>(sq ft)</em></label>
+                    <input type="number" name="LotArea" placeholder="e.g. 8000" required>
+                    <span class="hint">Total lot/land size</span>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="section-label">&#128297; Interior & Extras</div>
+            <div class="grid">
+                <div class="field">
+                    <label>Basement Area <em>(sq ft)</em></label>
+                    <input type="number" name="TotalBsmtSF" placeholder="e.g. 900" required>
+                </div>
+                <div class="field">
+                    <label>1st Floor Area <em>(sq ft)</em></label>
+                    <input type="number" name="1stFlrSF" placeholder="e.g. 1000" required>
+                </div>
+                <div class="field">
+                    <label>Full Bathrooms</label>
+                    <input type="number" name="FullBath" placeholder="e.g. 2" required>
+                </div>
+                <div class="field">
+                    <label>Total Rooms Above Ground</label>
+                    <input type="number" name="TotRmsAbvGrd" placeholder="e.g. 7" required>
+                    <span class="hint">Excludes bathrooms</span>
+                </div>
+                <div class="field">
+                    <label>Garage Capacity</label>
+                    <input type="number" name="GarageCars" placeholder="e.g. 2" required>
+                    <span class="hint">Number of cars</span>
+                </div>
+                <div class="field">
+                    <label>Fireplaces</label>
+                    <input type="number" name="Fireplaces" placeholder="e.g. 1" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn">
+                <span>Predict Price</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+
+        </form>
+
+        {% if prediction_text_usd %}
+        <div class="result-card">
+            <div class="result-icon">&#127969;</div>
+            <p class="result-label">Estimated Market Value</p>
+            <div class="result-usd">{{ prediction_text_usd }}</div>
+            <div class="result-inr">{{ prediction_text_inr }}</div>
+            <div class="result-category">{{ category_text }}</div>
+        </div>
+        {% endif %}
+
+        <footer>Powered by Machine Learning &middot; Flask &middot; Scikit-learn</footer>
+
+    </div>
+
+</body>
+</html>

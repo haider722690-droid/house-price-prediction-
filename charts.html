@@ -1,0 +1,657 @@
+{% set chart1 = url_for('static', filename='charts/chart1.png') %}
+{% set chart2 = url_for('static', filename='charts/chart2.png') %}
+{% set chart3 = url_for('static', filename='charts/chart3.png') %}
+{% set chart4 = url_for('static', filename='charts/chart4.png') %}
+{% set chart5 = url_for('static', filename='charts/chart5.png') %}
+{% set chart6 = url_for('static', filename='charts/chart6.png') %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+  :root {
+    --bg: #07080d;
+    --card: #0f1117;
+    --card-hover: #141720;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.15);
+    --accent-green: #4ade80;
+    --accent-violet: #a78bfa;
+    --accent-rose: #fb7185;
+    --accent-amber: #fbbf24;
+    --accent-cyan: #22d3ee;
+    --accent-orange: #f97316;
+    --text-primary: #eef2ff;
+    --text-secondary: #6b7280;
+    --text-dim: #2d3748;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .charts-section {
+    background: var(--bg);
+    min-height: 100vh;
+    padding: 64px 48px 88px;
+    font-family: 'DM Sans', sans-serif;
+    position: relative;
+  }
+
+  .charts-section::before {
+    content: '';
+    position: fixed;
+    top: -180px; left: -120px;
+    width: 520px; height: 520px;
+    background: radial-gradient(circle, rgba(74,222,128,0.05) 0%, transparent 65%);
+    pointer-events: none; z-index: 0;
+  }
+  .charts-section::after {
+    content: '';
+    position: fixed;
+    bottom: -160px; right: -80px;
+    width: 480px; height: 480px;
+    background: radial-gradient(circle, rgba(167,139,250,0.06) 0%, transparent 65%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── Header ── */
+  .charts-header {
+    text-align: center;
+    margin-bottom: 52px;
+    position: relative; z-index: 1;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-green);
+    background: rgba(74,222,128,0.07);
+    border: 1px solid rgba(74,222,128,0.18);
+    padding: 7px 18px;
+    border-radius: 100px;
+    margin-bottom: 22px;
+  }
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 8px var(--accent-green);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .charts-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 3.8vw, 3rem);
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+  .charts-header h2 .accent { color: var(--accent-green); }
+
+  .charts-header p {
+    font-size: 14.5px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    line-height: 1.75;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  /* ── 2-col Grid ── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    max-width: 1160px;
+    margin: 0 auto;
+    position: relative; z-index: 1;
+  }
+
+  /* ── Card ── */
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: border-color 0.35s, transform 0.35s cubic-bezier(.22,.68,0,1.2), box-shadow 0.35s;
+    animation: riseUp 0.55s ease both;
+  }
+
+  .chart-card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 32px 72px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.05);
+    background: var(--card-hover);
+  }
+
+  .c1 { animation-delay: 0.04s; }
+  .c2 { animation-delay: 0.10s; }
+  .c3 { animation-delay: 0.16s; }
+  .c4 { animation-delay: 0.22s; }
+  .c5 { animation-delay: 0.28s; }
+  .c6 { animation-delay: 0.34s; }
+
+  @keyframes riseUp {
+    from { opacity: 0; transform: translateY(32px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0)    scale(1); }
+  }
+
+  /* Color accent stripe per card */
+  .chart-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 22px 22px 0 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .c1::before { background: linear-gradient(90deg, var(--accent-green),  transparent 80%); }
+  .c2::before { background: linear-gradient(90deg, var(--accent-violet), transparent 80%); }
+  .c3::before { background: linear-gradient(90deg, var(--accent-rose),   transparent 80%); }
+  .c4::before { background: linear-gradient(90deg, var(--accent-amber),  transparent 80%); }
+  .c5::before { background: linear-gradient(90deg, var(--accent-cyan),   transparent 80%); }
+  .c6::before { background: linear-gradient(90deg, var(--accent-orange), transparent 80%); }
+  .chart-card:hover::before { opacity: 1; }
+
+  /* Corner glow */
+  .chart-card::after {
+    content: '';
+    position: absolute;
+    top: 18px; right: 18px;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    opacity: 0.07;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .c1::after { background: var(--accent-green); }
+  .c2::after { background: var(--accent-violet); }
+  .c3::after { background: var(--accent-rose); }
+  .c4::after { background: var(--accent-amber); }
+  .c5::after { background: var(--accent-cyan); }
+  .c6::after { background: var(--accent-orange); }
+  .chart-card:hover::after { opacity: 0.13; }
+
+  /* ── Card Header ── */
+  .chart-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 24px 26px 18px;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .chart-card-meta { flex: 1; }
+
+  .chart-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Syne', sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .c1 .chart-tag { color: var(--accent-green); }
+  .c2 .chart-tag { color: var(--accent-violet); }
+  .c3 .chart-tag { color: var(--accent-rose); }
+  .c4 .chart-tag { color: var(--accent-amber); }
+  .c5 .chart-tag { color: var(--accent-cyan); }
+  .c6 .chart-tag { color: var(--accent-orange); }
+
+  .chart-tag-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .chart-card-meta h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    margin-bottom: 5px;
+  }
+
+  .chart-card-meta .chart-subtitle {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+
+  .chart-expand-btn {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+    z-index: 2;
+  }
+  .c1 .chart-expand-btn:hover { background: rgba(74,222,128,0.1);  color: var(--accent-green);  border-color: rgba(74,222,128,0.3); }
+  .c2 .chart-expand-btn:hover { background: rgba(167,139,250,0.1); color: var(--accent-violet); border-color: rgba(167,139,250,0.3); }
+  .c3 .chart-expand-btn:hover { background: rgba(251,113,133,0.1); color: var(--accent-rose);   border-color: rgba(251,113,133,0.3); }
+  .c4 .chart-expand-btn:hover { background: rgba(251,191,36,0.1);  color: var(--accent-amber);  border-color: rgba(251,191,36,0.3); }
+  .c5 .chart-expand-btn:hover { background: rgba(34,211,238,0.1);  color: var(--accent-cyan);   border-color: rgba(34,211,238,0.3); }
+  .c6 .chart-expand-btn:hover { background: rgba(249,115,22,0.1);  color: var(--accent-orange); border-color: rgba(249,115,22,0.3); }
+
+  .chart-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 26px;
+  }
+
+  /* ── Chart Frame ── */
+  .chart-frame {
+    flex: 1;
+    margin: 18px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.04);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 260px;
+  }
+
+  .chart-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    max-height: 300px;
+    transition: transform 0.45s cubic-bezier(.22,.68,0,1.1);
+  }
+
+  .chart-card:hover .chart-frame img { transform: scale(1.04); }
+
+  /* ── Insight Block ── */
+  .chart-insight {
+    margin: 0 18px 18px;
+    border-radius: 12px;
+    padding: 13px 16px;
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    flex-shrink: 0;
+  }
+
+  .c1 .chart-insight { background: rgba(74,222,128,0.06);  border: 1px solid rgba(74,222,128,0.13); }
+  .c2 .chart-insight { background: rgba(167,139,250,0.06); border: 1px solid rgba(167,139,250,0.13); }
+  .c3 .chart-insight { background: rgba(251,113,133,0.06); border: 1px solid rgba(251,113,133,0.13); }
+  .c4 .chart-insight { background: rgba(251,191,36,0.06);  border: 1px solid rgba(251,191,36,0.13); }
+  .c5 .chart-insight { background: rgba(34,211,238,0.06);  border: 1px solid rgba(34,211,238,0.13); }
+  .c6 .chart-insight { background: rgba(249,115,22,0.06);  border: 1px solid rgba(249,115,22,0.13); }
+
+  .chart-insight-icon {
+    font-size: 14px;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .chart-insight-body {}
+
+  .chart-insight-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .c1 .chart-insight-label { color: var(--accent-green); }
+  .c2 .chart-insight-label { color: var(--accent-violet); }
+  .c3 .chart-insight-label { color: var(--accent-rose); }
+  .c4 .chart-insight-label { color: var(--accent-amber); }
+  .c5 .chart-insight-label { color: var(--accent-cyan); }
+  .c6 .chart-insight-label { color: var(--accent-orange); }
+
+  .chart-insight-text {
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(238,242,255,0.65);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  /* ── Lightbox ── */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(4,5,10,0.92);
+    backdrop-filter: blur(16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    padding: 28px;
+  }
+  .lightbox.open { opacity: 1; pointer-events: all; }
+
+  .lightbox-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    transform: scale(0.9);
+    transition: transform 0.35s cubic-bezier(.22,.68,0,1.2);
+  }
+  .lightbox.open .lightbox-inner { transform: scale(1); }
+
+  .lightbox-inner img {
+    max-width: 88vw;
+    max-height: 82vh;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 48px 120px rgba(0,0,0,0.9);
+    object-fit: contain;
+  }
+
+  .lightbox-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: -52px; right: 0;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.7);
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, color 0.2s;
+  }
+  .lightbox-close:hover { background: rgba(255,255,255,0.14); color: #fff; }
+
+  /* ── Lightbox Description Panel ── */
+  .lightbox-desc {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    max-width: 680px;
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 14px;
+    padding: 14px 18px;
+    animation: fadeSlideUp 0.4s ease 0.15s both;
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .lightbox-desc-icon {
+    font-size: 18px;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .lightbox-desc-body { flex: 1; }
+
+  .lightbox-desc-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent-green);
+    margin-bottom: 5px;
+  }
+
+  .lightbox-desc-text {
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(238,242,255,0.7);
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  .lightbox-desc-text strong { color: #eef2ff; }
+
+  @media (max-width: 768px) {
+    .charts-section { padding: 44px 18px 64px; }
+    .charts-grid { grid-template-columns: 1fr; gap: 16px; }
+  }
+</style>
+
+<section class="charts-section">
+
+  <div class="charts-header">
+    <span class="badge">Data Insights</span>
+    <h2>Exploratory <span class="accent">Analysis</span></h2>
+    <p>Visual breakdown of key patterns and distributions in the dataset.</p>
+  </div>
+
+  <div class="charts-grid">
+
+    <!-- Card 1 -->
+    <div class="chart-card c1">
+      <div class="chart-card-header">
+        <div class="chart-card-meta">
+          <div class="chart-tag"><span class="chart-tag-dot"></span> Chart 01</div>
+          <h3>Sale Price Distribution</h3>
+          <p class="chart-subtitle">Sale price histogram with KDE curve overlay.</p>
+        </div>
+        <button class="chart-expand-btn" onclick="openLightbox('{{ chart1 }}', 'Sale Price Distribution', '📊', 'Sale prices are <strong>right-skewed</strong> — the majority of homes cluster between <strong>$100k–$300k</strong>, while a long tail of high-value outliers pulls the mean well above the median. The KDE curve confirms this asymmetry, suggesting log-transformation may improve model performance.')" title="Expand">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        </button>
+      </div>
+      <div class="chart-divider"></div>
+      <div class="chart-frame"><img src="{{ chart1 }}" alt="Sale Price Distribution" loading="lazy"></div>
+      <div class="chart-insight">
+        <span class="chart-insight-icon">📊</span>
+        <div class="chart-insight-body">
+          <div class="chart-insight-label">Key Insight</div>
+          <p class="chart-insight-text">
+            Sale prices are <strong style="color:#eef2ff">right-skewed</strong> — the majority of homes cluster between <strong style="color:#eef2ff">$100k–$300k</strong>, while a long tail of high-value outliers pulls the mean well above the median. The KDE curve confirms this asymmetry, suggesting log-transformation may improve model performance.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="chart-card c2">
+      <div class="chart-card-header">
+        <div class="chart-card-meta">
+          <div class="chart-tag"><span class="chart-tag-dot"></span> Chart 02</div>
+          <h3>Correlation Heatmap</h3>
+          <p class="chart-subtitle">Correlation matrix between numeric features.</p>
+        </div>
+        <button class="chart-expand-btn" onclick="openLightbox('{{ chart2 }}', 'Correlation Heatmap', '🔥', '<strong>Overall Quality</strong> and <strong>Above-Ground Living Area</strong> show the strongest positive correlation with Sale Price. Multicollinearity is also visible between garage and basement metrics — a signal to watch during feature selection.')" title="Expand">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        </button>
+      </div>
+      <div class="chart-divider"></div>
+      <div class="chart-frame"><img src="{{ chart2 }}" alt="Correlation Heatmap" loading="lazy"></div>
+      <div class="chart-insight">
+        <span class="chart-insight-icon">🔥</span>
+        <div class="chart-insight-body">
+          <div class="chart-insight-label">Key Insight</div>
+          <p class="chart-insight-text">
+            <strong style="color:#eef2ff">Overall Quality</strong> and <strong style="color:#eef2ff">Above-Ground Living Area</strong> show the strongest positive correlation with Sale Price. Multicollinearity is also visible between garage and basement metrics — a signal to watch during feature selection.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="chart-card c3">
+      <div class="chart-card-header">
+        <div class="chart-card-meta">
+          <div class="chart-tag"><span class="chart-tag-dot"></span> Chart 03</div>
+          <h3>Overall Quality vs Sale Price</h3>
+          <p class="chart-subtitle">Boxplot grouped by Overall Quality rating.</p>
+        </div>
+        <button class="chart-expand-btn" onclick="openLightbox('{{ chart3 }}', 'Overall Quality vs Sale Price', '🏠', 'Median sale price rises <strong>monotonically</strong> from rating 1 to 10, with the jump between ratings <strong>7 → 9</strong> being the steepest. Higher-rated homes also exhibit wider price variance, indicating that luxury segments are more price-diverse.')" title="Expand">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        </button>
+      </div>
+      <div class="chart-divider"></div>
+      <div class="chart-frame"><img src="{{ chart3 }}" alt="Overall Quality vs Sale Price" loading="lazy"></div>
+      <div class="chart-insight">
+        <span class="chart-insight-icon">🏠</span>
+        <div class="chart-insight-body">
+          <div class="chart-insight-label">Key Insight</div>
+          <p class="chart-insight-text">
+            Median sale price rises <strong style="color:#eef2ff">monotonically</strong> from rating 1 to 10, with the jump between ratings <strong style="color:#eef2ff">7 → 9</strong> being the steepest. Higher-rated homes also exhibit wider price variance, indicating that luxury segments are more price-diverse.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="chart-card c4">
+      <div class="chart-card-header">
+        <div class="chart-card-meta">
+          <div class="chart-tag"><span class="chart-tag-dot"></span> Chart 04</div>
+          <h3>Living Area vs Sale Price</h3>
+          <p class="chart-subtitle">Scatter plot of GrLivArea vs SalePrice.</p>
+        </div>
+        <button class="chart-expand-btn" onclick="openLightbox('{{ chart4 }}', 'Living Area vs Sale Price', '📐', 'A clear <strong>positive linear trend</strong> links living area to sale price. Notably, a few large-area homes sell at unexpectedly low prices — likely partial sales or outliers — and may need to be removed to prevent model bias.')" title="Expand">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        </button>
+      </div>
+      <div class="chart-divider"></div>
+      <div class="chart-frame"><img src="{{ chart4 }}" alt="Living Area vs Sale Price" loading="lazy"></div>
+      <div class="chart-insight">
+        <span class="chart-insight-icon">📐</span>
+        <div class="chart-insight-body">
+          <div class="chart-insight-label">Key Insight</div>
+          <p class="chart-insight-text">
+            A clear <strong style="color:#eef2ff">positive linear trend</strong> links living area to sale price. Notably, a few large-area homes sell at unexpectedly low prices — likely partial sales or outliers — and may need to be removed to prevent model bias.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="chart-card c5">
+      <div class="chart-card-header">
+        <div class="chart-card-meta">
+          <div class="chart-tag"><span class="chart-tag-dot"></span> Chart 05</div>
+          <h3>Garage Cars vs Sale Price</h3>
+          <p class="chart-subtitle">Boxplot grouped by GarageCars count.</p>
+        </div>
+        <button class="chart-expand-btn" onclick="openLightbox('{{ chart5 }}', 'Garage Cars vs Sale Price', '🚗', 'Homes with <strong>2–3 car garages</strong> command significantly higher prices than those with 0–1. Beyond 3 cars, the price premium flattens — suggesting garage capacity is a strong predictor up to a practical ceiling.')" title="Expand">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        </button>
+      </div>
+      <div class="chart-divider"></div>
+      <div class="chart-frame"><img src="{{ chart5 }}" alt="Garage Cars vs Sale Price" loading="lazy"></div>
+      <div class="chart-insight">
+        <span class="chart-insight-icon">🚗</span>
+        <div class="chart-insight-body">
+          <div class="chart-insight-label">Key Insight</div>
+          <p class="chart-insight-text">
+            Homes with <strong style="color:#eef2ff">2–3 car garages</strong> command significantly higher prices than those with 0–1. Beyond 3 cars, the price premium flattens — suggesting garage capacity is a strong predictor up to a practical ceiling.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6 -->
+    <div class="chart-card c6">
+      <div class="chart-card-header">
+        <div class="chart-card-meta">
+          <div class="chart-tag"><span class="chart-tag-dot"></span> Chart 06</div>
+          <h3>Affordable vs Premium Houses</h3>
+          <p class="chart-subtitle">Pie chart based on median sale price split.</p>
+        </div>
+        <button class="chart-expand-btn" onclick="openLightbox('{{ chart6 }}', 'Affordable vs Premium Houses', '🥧', 'The dataset is <strong>nearly balanced</strong> at the median price threshold — roughly half affordable, half premium. This even split is ideal for binary classification tasks and reduces the risk of class imbalance issues during model training.')" title="Expand">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        </button>
+      </div>
+      <div class="chart-divider"></div>
+      <div class="chart-frame"><img src="{{ chart6 }}" alt="Affordable vs Premium Houses" loading="lazy"></div>
+      <div class="chart-insight">
+        <span class="chart-insight-icon">🥧</span>
+        <div class="chart-insight-body">
+          <div class="chart-insight-label">Key Insight</div>
+          <p class="chart-insight-text">
+            The dataset is <strong style="color:#eef2ff">nearly balanced</strong> at the median price threshold — roughly half affordable, half premium. This even split is ideal for binary classification tasks and reduces the risk of class imbalance issues during model training.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <div class="lightbox-inner">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <img id="lightbox-img" src="" alt="">
+    <div class="lightbox-title" id="lightbox-title"></div>
+    <div class="lightbox-desc" id="lightbox-desc">
+      <span class="lightbox-desc-icon" id="lightbox-desc-icon"></span>
+      <div class="lightbox-desc-body">
+        <div class="lightbox-desc-label">Key Insight</div>
+        <p class="lightbox-desc-text" id="lightbox-desc-text"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openLightbox(src, title, icon, desc) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox-title').textContent = title;
+    document.getElementById('lightbox-desc-icon').textContent = icon || '';
+    document.getElementById('lightbox-desc-text').innerHTML = desc || '';
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox(e) {
+    if (e && e.target !== document.getElementById('lightbox') && !e.target.classList.contains('lightbox-close')) return;
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox({ target: document.getElementById('lightbox') });
+  });
+</script>
